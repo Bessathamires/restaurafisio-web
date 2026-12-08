@@ -89,7 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch(`${API}/evolucoes`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         },
         body: JSON.stringify(evolutionData)
       });
@@ -103,7 +104,13 @@ document.addEventListener('DOMContentLoaded', () => {
       form.reset();
       setCurrentDate();
 
+      // Manter o paciente selecionado após salvar
+      patientSelect.value = String(evolutionData.paciente_id);
+
       showFeedback('Evolução registrada com sucesso!', 'success');
+
+      // Atualizar automaticamente o histórico
+      await loadHistory();
 
     } catch (error) {
       showFeedback(error.message, 'error');
@@ -112,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-    // Consultar histórico de evoluções
+  // Consultar histórico de evoluções
   const history = document.querySelector('#evolution-history');
   const historyFeedback = document.querySelector('#history-feedback');
 
@@ -130,7 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
     historyFeedback.textContent = 'Carregando histórico...';
 
     try {
-      const response = await fetch(
+      // Consulta com autenticação
+      const response = await authFetch(
         `${API}/evolucoes/${patientId}`
       );
 
@@ -200,7 +208,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Consultar histórico ao selecionar um paciente
   patientSelect.addEventListener('change', loadHistory);
+
+  // Limpar histórico ao redefinir o formulário
   form.addEventListener('reset', () => {
     history.innerHTML = '';
     historyFeedback.textContent =
